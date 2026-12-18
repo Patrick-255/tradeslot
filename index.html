@@ -874,5 +874,108 @@ setTimeout(()=>$("splash").style.display="none",1500);
     <br>Built for traders who value discipline.
   </p>
 </footer>
+  
+<style>
+/* TRADESLOT DASHBOARD UPGRADE */
+
+@media (min-width: 768px) {
+  .wrap {
+    max-width: 1200px !important;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+  }
+
+  .tile {
+    min-height: 190px !important;
+    border-radius: 20px !important;
+  }
+
+  .stat {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+
+  .card {
+    padding: 22px !important;
+    border-radius: 20px !important;
+    margin-bottom: 18px !important;
+  }
+
+  nav button {
+    padding: 17px 22px !important;
+  }
+
+  canvas {
+    height: 300px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .wrap {
+    width: 100%;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .tile {
+    min-height: 160px !important;
+    border-radius: 16px !important;
+  }
+
+  .card {
+    border-radius: 16px !important;
+  }
+
+  nav {
+    scrollbar-width: none;
+  }
+
+  nav button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  canvas {
+    height: 210px !important;
+  }
+}
+
+.card, .tile, .step {
+  transition: all .25s ease;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 3px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.ts-footer {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+
 </body>
 </html>
