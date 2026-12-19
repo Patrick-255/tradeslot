@@ -254,16 +254,55 @@ nav button{font-size:13px;padding:14px 13px}
 </div>
 
 <div data-tab="builder">
-<div class="block"><h4>1. Trade parameters</h4><div>
-<label>Market</label><div class="chips"><span>synthetic_index</span>›<span>random_index</span>›</div><select id="bmarket"></select>
-<div class="inline"><label class="check"><input type="checkbox" id="alt"> Alternate markets every</label><input id="altn" type="number" value="1" min="1"><span>run(s)</span></div>
-<label class="check"><input type="checkbox" id="autoscan"> Auto-scan volatility markets (at start and after a loss)</label>
-<div class="inline"><label class="check"><input type="checkbox" id="hook"> Virtual Hook: wait for</label><input id="hookn" type="number" value="2" min="1" max="10"><span>virtual loss(es)</span></div>
-<label>Trade type</label><select id="ttype"><option value="md">Digits › Matches / Differs</option><option value="eo">Digits › Even / Odd</option><option value="ou">Digits › Over / Under</option><option value="ud">Ups &amp; Downs › Rise / Fall</option><option value="accu">Accumulators</option></select>
-<label>Contract type</label><select id="contract"></select>
-<label>Entry strategy</label><select id="strategy"></select>
-<label class="check"><input type="checkbox" id="retry"> Retry a rejected buy (up to 3 times)</label>
-</div></div>
+
+<div class="block">
+<h4>01. MARKET &amp; CONTRACT SETTINGS</h4>
+<div>
+
+<label>Market Selection</label>
+<div class="chips"><span>synthetic_index</span>›<span>random_index</span>›</div>
+<select id="bmarket"></select>
+
+<div class="inline">
+<label class="check"><input type="checkbox" id="alt"> Alternate markets every</label>
+<input id="altn" type="number" value="1" min="1">
+<span>run(s)</span>
+</div>
+
+<label class="check">
+<input type="checkbox" id="autoscan">
+Auto-scan volatility markets (at start and after a loss)
+</label>
+
+<div class="inline">
+<label class="check"><input type="checkbox" id="hook"> Virtual Hook: wait for</label>
+<input id="hookn" type="number" value="2" min="1" max="10">
+<span>virtual loss(es)</span>
+</div>
+
+<label>Trade Type</label>
+<select id="ttype">
+<option value="md">Digits › Matches / Differs</option>
+<option value="eo">Digits › Even / Odd</option>
+<option value="ou">Digits › Over / Under</option>
+<option value="ud">Ups &amp; Downs › Rise / Fall</option>
+<option value="accu">Accumulators</option>
+</select>
+
+<label>Contract Type</label>
+<select id="contract"></select>
+
+<label>Entry Strategy</label>
+<select id="strategy"></select>
+
+<label class="check">
+<input type="checkbox" id="retry">
+Retry a rejected buy (up to 3 times)
+</label>
+
+</div>
+</div>
+
 <div class="block"><h4>2. Run once at start</h4><div>
 <div class="set">set <b>Stake</b> to <input id="bstake" type="number" value="0.35" min="0.35" step="0.01"></div>
 <div class="set">set <b>Martingale</b> to <input id="mart" type="number" value="2" min="1" max="5" step="0.1"></div>
