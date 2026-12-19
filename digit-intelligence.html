@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADESLOT AI DIGIT PREDICTOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#edf2ff;font-family:Arial,sans-serif}
+header{padding:24px 16px;text-align:center;background:#101a2c;border-bottom:1px solid #263650}
+h1{font-size:23px;margin:0;color:#55d6a5}
+header p{font-size:12px;color:#aab8cc}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.card{background:#111c2e;border:1px solid #263650;border-radius:13px;padding:17px;margin-bottom:15px}
+h2{font-size:16px;margin:0 0 14px;color:#55d6a5}
+label{display:block;font-size:13px;color:#b9c8dd;margin:12px 0 6px}
+input,select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #344967;background:#0a1424;color:white;font-size:14px}
+button{background:#16a477;border:0;font-weight:bold;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5}
+.secondary{background:#263650}
+.status{font-size:13px;color:#f3c66b;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#0a1424;padding:13px 7px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#55d6a5;margin-top:7px}
+.stat small{font-size:11px;color:#aab8cc}
+.digit{font-size:62px;font-weight:bold;color:#55d6a5;text-align:center;margin:10px}
+.result{text-align:center;background:#0a1424;padding:17px;border-radius:10px}
+.result p{color:#b9c8dd;font-size:13px}
+.note{font-size:12px;color:#aab8cc;line-height:1.6}
+.warning{color:#f3c66b}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:10px 5px;text-align:center;border-bottom:1px solid #263650}
+th{color:#55d6a5}
+footer{text-align:center;color:#8190a6;font-size:11px;padding:20px}
+@media(max-width:450px){.grid{gap:5px}.stat{padding:10px 3px}.stat strong{font-size:21px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>TRADESLOT AI DIGIT PREDICTOR</h1>
+<p>POWERED BY DIGIT INTELLIGENCE 10</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>01. MARKET CONNECTION</h2>
+
+<label>Deriv App ID</label>
+<input id="appid" type="number" value="1089" placeholder="Enter Deriv App ID">
+
+<label>Select Volatility Index</label>
+<select id="market">
+<option value="">Connect to load markets</option>
+</select>
+
+<button id="connect">CONNECT TO LIVE DATA</button>
+<button id="disconnect" class="secondary" disabled>DISCONNECT</button>
+<div class="status" id="status">Not connected.</div>
+</div>
+
+<div class="card">
+<h2>02. LIVE MARKET DATA</h2>
+<div class="grid">
+<div class="stat"><small>LAST DIGIT</small><strong id="last">--</strong></div>
+<div class="stat"><small>TICKS RECEIVED</small><strong id="total">0</strong></div>
+<div class="stat"><small>MARKET</small><strong id="marketname" style="font-size:12px">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>03. DIGIT INTELLIGENCE</h2>
+<p class="note">Digit frequency analysis across three rolling tick windows.</p>
+<table>
+<thead>
+<tr><th>DIGIT</th><th>100 TICKS</th><th>500 TICKS</th><th>2,000 TICKS</th></tr>
+</thead>
+<tbody id="frequency">
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>04. EXPERIMENTAL PREDICTION</h2>
+<div class="result">
+<p>RESEARCH CANDIDATE DIGIT</p>
+<div class="digit" id="candidate">--</div>
+<p id="contract">Suggested contract: WAIT</p>
+<p id="confidence">Waiting for sufficient market data.</p>
+</div>
+<p class="note warning">Important: This is an experimental frequency-based analysis, not a validated predictive model. A digit appearing less often does not mean it is more likely to appear next.</p>
+</div>
+
+<div class="card">
+<h2>05. HOW TO USE</h2>
+<p class="note">
+1. Connect using a Deriv App ID.<br>
+2. Select your Volatility Index.<br>
+3. Allow the tool to collect live ticks.<br>
+4. Review the candidate digit and frequency table.<br>
+5. Make your own decision in the official Deriv Bot.
+</p>
+<p class="note warning">This page does not place trades, connect to your trading account, or guarantee profits. Matches and Differs suggestions are experimental only.</p>
+</div>
+
+</main>
+
+<footer>TRADESLOT AI DIGIT PREDICTOR · INDEPENDENT RESEARCH TOOL</footer>
+
+<script>
+let ws = null;
+let ticks = [];
+let count = 0;
+let currentSymbol = "";
+let connected = false;
+
+const $ = id => document.getElementById(id);
+
+function setStatus(message){
+  $("status").textContent = message;
+}
+
+function send(data){
+  if(ws && ws.readyState === WebSocket.OPEN){
+    ws.send(JSON.stringify(data));
+  }
+}
+
+function getDigit(quote, precision){
+  const formatted = Number(quote).toFixed(precision);
+  return Number(formatted.slice(-1));
+}
+
+function frequency(windowTicks, digit){
+  if(!windowTicks.length) return "0%";
+  const matches = windowTicks.filter(x => x === digit).length;
+  return (matches / windowTicks.length * 100).toFixed(1) + "%";
+}
+
+function getLeastFrequentDigit(data){
+  const counts = Array(10).fill(0);
+  data.forEach(d => counts[d]++);
+  const minimum = Math.min(...counts);
+  return counts.indexOf(minimum);
+}
+
+function updateDisplay(){
+  const windows = [
+    ticks.slice(-100),
+    ticks.slice(-500),
+    ticks.slice(-2000)
+  ];
+
+  $("total").textContent = count;
+
+  let html = "";
+  for(let d=0; d<10; d++){
+    html += `<tr>
+      <td>${d}</td>
+      <td>${frequency(windows[0],d)}</td>
+      <td>${frequency(windows[1],d)}</td>
+      <td>${frequency(windows[2],d)}</td>
+    </tr>`;
+  }
+  $("frequency").innerHTML = html;
+
+  if(windows[0].length < 100 ||
+     windows[1].length < 500 ||
+     windows[2].length < 2000){
+    $("candidate").textContent = "--";
+    $("contract").textContent = "Suggested contract: WAIT";
+    $("confidence").textContent =
+      "Collecting 2,000 ticks before analysis.";
+    return;
+  }
+
+  const candidates = windows.map(getLeastFrequentDigit);
+  const same = candidates.every(d => d === candidates[0]);
+
+  if(same){
+    $("candidate").textContent = candidates[0];
+    $("contract").textContent = "Experimental suggestion: MATCHES";
+    $("confidence").textContent =
+      "The least-frequent digit agrees across all three windows. This is not proof of an edge.";
+  }else{
+    $("candidate").textContent = "--";
+    $("contract").textContent = "Suggested contract: WAIT";
+    $("confidence").textContent =
+      "The three windows disagree. No research candidate selected.";
+  }
+}
+
+function disconnect(){
+  connected = false;
+  if(ws){
+    ws.onclose = null;
+    ws.close();
+    ws = null;
+  }
+  $("connect").disabled = false;
+  $("disconnect").disabled = true;
+  setStatus("Disconnected.");
+}
+
+function connect(){
+  disconnect();
+
+  const appid = $("appid").value.trim();
+  if(!appid){
+    setStatus("Enter a valid Deriv App ID.");
+    return;
+  }
+
+  ticks = [];
+  count = 0;
+  currentSymbol = "";
+  $("last").textContent = "--";
+  $("total").textContent = "0";
+  $("candidate").textContent = "--";
+  $("contract").textContent = "Suggested contract: WAIT";
+  $("confidence").textContent = "Waiting for market data.";
+  $("market").innerHTML = '<option value="">Loading markets...</option>';
+
+  setStatus("Connecting to Deriv public market data...");
+
+  try{
+    ws = new WebSocket(
+      "wss://ws.derivws.com/websockets/v3?app_id=" +
+      encodeURIComponent(appid)
+    );
+  }catch(e){
+    setStatus("Could not start connection.");
+    return;
+  }
+
+  ws.onopen = () => {
+    connected = true;
+    $("connect").disabled = true;
+    $("disconnect").disabled = false;
+    setStatus("Connected. Loading available markets...");
+    send({
+      active_symbols:"brief",
+      product_type:"basic"
+    });
+  };
+
+  ws.onmessage = event => {
+    const data = JSON.parse(event.data);
+
+    if(data.error){
+      setStatus("Deriv message: " + data.error.message);
+      return;
+    }
+
+    if(data.msg_type === "active_symbols"){
+      const symbols = (data.active_symbols || []).filter(s =>
+        /volatility/i.test(s.display_name || "") ||
+        /^R_\d+/.test(s.symbol || "")
+      );
+
+      $("market").innerHTML =
+        '<option value="">Choose a Volatility Index</option>';
+
+      symbols.forEach(s => {
+        const option = document.createElement("option");
+        option.value = s.symbol;
+        option.textContent = s.display_name + " (" + s.symbol + ")";
+        $("market").appendChild(option);
+      });
+
+      setStatus(symbols.length
+        ? "Markets loaded. Select an index."
+        : "No Volatility markets returned. Check your App ID.");
+    }
+
+    if(data.msg_type === "tick" && data.tick){
+      const tick = data.tick;
+      const precision = Number(tick.pip_size || 2);
+      const digit = getDigit(tick.quote, precision);
+
+      ticks.push(digit);
+      if(ticks.length > 2000) ticks.shift();
+
+      count++;
+      $("last").textContent = digit;
+      $("marketname").textContent = currentSymbol;
+      updateDisplay();
+    }
+  };
+
+  ws.onerror = () => setStatus("Connection error. Check your internet or App ID.");
+
+  ws.onclose = () => {
+    connected = false;
+    $("connect").disabled = false;
+    $("disconnect").disabled = true;
+    setStatus("Connection closed.");
+  };
+}
+
+$("connect").addEventListener("click", connect);
+
+$("disconnect").addEventListener("click", disconnect);
+
+$("market").addEventListener("change", () => {
+  const symbol = $("market").value;
+  if(!symbol || !connected) return;
+
+  send({forget_all:"ticks"});
+  send({ticks:symbol, subscribe:1});
+
+  ticks = [];
+  count = 0;
+  currentSymbol = symbol;
+  $("last").textContent = "--";
+  $("marketname").textContent = symbol;
+  updateDisplay();
+
+  setStatus("Receiving live ticks for " + symbol);
+});
+</script>
+
+</body>
+</html>
