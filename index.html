@@ -975,6 +975,86 @@ html {
     transition-duration: .01ms !important;
   }
 }
+  
+/* TRADESLOT - Deriv Bot inspired trade parameters */
+
+[data-tab="builder"] .block {
+  background: #f3f5f9;
+  color: #172033;
+  border: 1px solid #d8deea;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+[data-tab="builder"] .block h4 {
+  background: #202b46;
+  color: white;
+  padding: 13px 15px;
+  font-size: 14px;
+}
+
+[data-tab="builder"] .block > div {
+  padding: 12px 14px 15px;
+}
+
+[data-tab="builder"] .block label {
+  color: #344054;
+  font-weight: 600;
+}
+
+[data-tab="builder"] .block .set {
+  display: grid;
+  grid-template-columns: 1fr 42%;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 0;
+  min-height: 58px;
+  border-bottom: 1px solid #e1e6ef;
+  font-size: 0;
+}
+
+[data-tab="builder"] .block .set b {
+  font-size: 13px;
+  color: #344054;
+}
+
+[data-tab="builder"] .block .set input,
+[data-tab="builder"] .block .set select {
+  width: 100% !important;
+  min-width: 0;
+  margin: 0 !important;
+  min-height: 42px;
+  padding: 9px;
+  background: white;
+  color: #172033;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+[data-tab="builder"] .block .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  color: #344054;
+  font-weight: 600;
+}
+
+[data-tab="builder"] .block .check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #5b5bd6;
+}
+
+@media(max-width:380px) {
+  [data-tab="builder"] .block .set {
+    grid-template-columns: 1fr 44%;
+    gap: 8px;
+  }
+}
+
 </style>
 <script src="bot-upgrade.js"></script>
 </body>
